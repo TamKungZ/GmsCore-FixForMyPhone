@@ -200,7 +200,11 @@ suspend fun performConsentView(context: Context, packageName: String, account: A
     val cookiesAuth = response.auth ?: return null
     val cookiesResponse = ConsentCookiesResponse.ADAPTER.decode(Base64.decode(cookiesAuth, Base64.URL_SAFE))
     val cookies = arrayListOf(consentResponse.cookie).apply {
-        cookiesResponse.consentCookies?.cookies?.filter { ".google.com" == it.domain || "accounts.google.com" == it.path }?.forEach { add(it) }
+        cookiesResponse.consentCookies?.cookies
+            ?.filter { cookie ->
+                cookie?.domain == ".google.com" || cookie?.domain == "accounts.google.com"
+            }
+            ?.forEach { add(it) }
     }
     return withContext(Dispatchers.IO) {
         val deferred = CompletableDeferred<String?>()
