@@ -70,3 +70,27 @@ jobs:
           path: |
             **/build/outputs/apk/**/*.apk
           if-no-files-found: warn
+      - name: "Collect Huawei GMS APK"
+        if: matrix.target == 'Release'
+        run: |
+          mkdir -p dist
+          apk_path=$(find . -type f -path "*/play-services-core/build/outputs/apk/*/huawei/release/com.google.android.gms-*-hw.apk" | head -n 1)
+          if [ -z "$apk_path" ]; then
+            apk_path=$(find . -type f -path "*/play-services-core/build/outputs/apk/*/*/release/com.google.android.gms-*-hw.apk" | head -n 1)
+          fi
+          if [ -z "$apk_path" ]; then
+            apk_path=$(find . -type f -name "com.google.android.gms-*-hw.apk" | head -n 1)
+          fi
+          if [ -z "$apk_path" ]; then
+            echo "No Huawei GMS APK found" >&2
+            exit 1
+          fi
+          cp "$apk_path" dist/
+          echo "Selected APK: $apk_path"
+      - name: "Upload Huawei GMS APK"
+        if: matrix.target == 'Release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gms-huawei-release-apk
+          path: dist/com.google.android.gms-*-hw.apk
+          if-no-files-found: error
